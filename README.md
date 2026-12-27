@@ -2,7 +2,7 @@
 
 Will automating a task pay off before your project ends?
 
-**Try it:** https://jawad-shakil.github.io/is-it-worth-automating/
+**Try it:** Link to be shared soon
 
 ## Problem
 “Automation saves hours” is easily heard as “automation saves money”. This tool shows the two separately. That this mix-up is common is my assumption, still to be tested with users.
