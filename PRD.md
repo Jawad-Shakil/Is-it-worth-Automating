@@ -1,12 +1,23 @@
 # PRD: Is It Worth Automating?
 
-Jawad Shakil - Final, 27 December 2026
+Jawad Shakil - Updated 27 December 2026
 
 ## Problem
-Teams often say “automation saves us hours” and people hear “it saves us money”. These are not the same. We think this is a common mix-up, and we still need to check that with real users.
+I have faced this myself. Teams often need to decide whether a task is worth automating in the time available, or whether manual QC would do the job more cost-effectively. “Automation saves us hours” can also be heard as “it saves us money”. These are not the same.
 
 ## Who it is for
-A team lead asking, “Will automating this task pay off before the project ends?”
+A team or team lead asking, “Will automating this task pay off before the project ends?”
+
+## Goal
+- Help teams decide faster whether to automate a task
+- Show what to automate and what not to, especially when a solution only works for one project
+
+**Projects that can reuse the solution:** as a simple workaround, extend the project length to include the later projects. This assumes the task runs at the same rate there. Add any cost of adapting the solution under extra one-time spending.
+
+## Not in this version
+- Saving history, comparing tasks, or portfolio and project management
+- Modelling each reusing project separately
+- Judging quality or coverage benefits
 
 ## What the first version does
 - Dark, full-width dashboard: inputs on the left, results on the right, stacked on phones
@@ -16,7 +27,15 @@ A team lead asking, “Will automating this task pay off before the project ends
 - A “How this is calculated” panel
 - Runs in the browser, with no sign-in, server or AI
 
-Saving work, comparing many tasks and reuse on other projects can come later.
+## Key decisions
+| Decision | Why | What we give up |
+|---|---|---|
+| An estimator using formulas, no AI | The question is plain maths, and anyone can check it | No suggested inputs or advice |
+| No database | A basic version does not need to store anything | Work is lost on closing unless exported |
+| No sign-in | Nothing about the user is stored | No personal history |
+| Servers can come later | History and portfolio management may need them | Not available now |
+| Time value and real money shown separately | Saved time is not saved cash | Two results to explain |
+| Open with a made-up example | People can see how it works at once | They must replace the numbers |
 
 ## What you type in
 | Question | Example value |
@@ -51,6 +70,19 @@ ROI = (value of hours saved − total cost) ÷ total cost, over the project. Tot
 
 A 6-month project ends about 1,733 behind (ROI −21%) and needs 52 more runs a month to break even. If 25% less time is saved, the 12-month result drops to about 1,600 ahead.
 
+## Definitions
+| Term | Meaning |
+|---|---|
+| Months of use | Project length minus time to build |
+| Net hours saved | Hours by hand, minus checking and upkeep hours |
+| Build cost | Development hours × hourly cost, plus extra one-time spending |
+| Net monthly benefit | Value of net hours saved, minus running costs and any fixed upkeep cost |
+| Time value | Net monthly benefit × months of use, minus build cost |
+| Real money | (Payments stopped − running costs − fixed upkeep cost) × months of use, minus extra one-time spending |
+| Payback | The month, counted from project start, when benefit covers build cost |
+
+Real money assumes existing staff build and maintain the automation, so their time is not new spending. If you hire or pay someone to build it, enter that under extra one-time spending and set development time so it is not counted twice.
+
 ## Charts
 - Cost against savings at 12, 24 and 36 months
 - Hours each month
@@ -66,10 +98,25 @@ A 6-month project ends about 1,733 behind (ROI −21%) and needs 52 more runs a 
 - It works on phone and computer
 - Charts update, and CSV and PDF downloads work
 
-## How we know it works
-Three people try it. Each can explain, without help, what the ROI means and why time saved is not money saved.
+## Success measures
+These are targets, not results.
 
-## Things to watch out for
-- Answers are estimates, only as good as the inputs
-- Setup delays, automation failures and quality benefits are not counted
-- Use no Ubisoft data, code or internal names
+| Measure | Target |
+|---|---|
+| Correct maths | The example inputs give the example answers |
+| Understanding | 3 of 3 testers explain, without help, what ROI means and why time saved is not money saved |
+| Decision | 3 of 3 testers say whether to automate, and why |
+| Speed | A tester with their numbers ready decides within 5 minutes |
+
+## Risks
+| Risk | How we handle it |
+|---|---|
+| People guess inputs such as minutes per task | Say results are estimates; suggest timing the task a few times |
+| Upkeep is underestimated | Try a higher upkeep figure before deciding |
+| Failures, setup delays and quality benefits are not counted | State this on screen |
+| Reuse is overstated by simply extending the project | Count only projects likely to use it, and add adapting costs |
+| A poor ROI is read as “never automate” | The result covers cost and time only; other reasons may matter |
+| Private project details end up in the tool or repository | Use no Ubisoft data, code or internal names |
+
+## What’s next
+To be added later.
