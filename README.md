@@ -2,15 +2,15 @@
 
 Will automating a task pay off before your project ends?
 
-**Try it:** Link to be shared soon
+**[Try it](https://jawad-shakil.github.io/is-it-worth-automating/)** · **[Read the PRD](PRD.md)**
 
-## Problem
-“Automation saves hours” is easily heard as “automation saves money”. This tool shows the two separately. That this mix-up is common is my assumption, still to be tested with users.
+## What it shows
+Return on investment, payback month, the extra runs needed to break even, and time value kept separate from real money.
 
-## Decisions
-- Time value and real money are separate results.
+## Key decisions
+- Time saved is not treated as cash.
 - Savings start only after the build is finished.
-- Saved projects, comparing tasks and reports are left for later.
+- Everything runs in your browser. Your numbers are not sent to a server.
 
 ## How I built it
 I used AI tools to write the code. No employer data or code.

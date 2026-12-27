@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is It Worth Automating?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1014;--card:#171a21;--line:#2a2f3a;--ink:#eef0f5;--mut:#98a1b3;--blue:#3b82f6;--vio:#8b5cf6;--good:#34d399;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;padding:24px clamp(12px,3vw,40px)}
+header,.app,.grid,.kpis{display:grid;gap:16px}header{grid-template-columns:1fr auto;margin-bottom:20px}h1{margin:0;font-size:28px}h2{font-size:15px;margin:0 0 10px}
+.app{grid-template-columns:340px minmax(0,1fr);align-items:start}.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.grid{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-top:16px}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .2s}.card:hover{border-color:var(--vio)}details{margin-bottom:12px}summary{cursor:pointer;font-weight:600}
+label{display:block;margin-top:12px}label small,.mut{display:block;color:var(--mut);font-size:12px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.row{display:flex;gap:6px}.row input{width:100%}button{cursor:pointer}
+.kpi b{display:block;font-size:24px}.hero{grid-column:1/-1;background:linear-gradient(120deg,#1b2a55,#2c1d55)}.hero b{font-size:clamp(40px,7vw,72px);line-height:1.1}
+.good{color:var(--good)}.bad{color:var(--bad)}svg{width:100%;height:auto;fill:var(--mut);font-size:11px}
+@media(max-width:860px){.app,header{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media print{.app{display:block}form,.tools{display:none}:root{--bg:#fff;--card:#fff;--ink:#111;--mut:#444;--line:#ccc;color-scheme:light}.hero{background:none}.card{break-inside:avoid;margin-bottom:8px}}
+</style></head><body>
+<header><div><h1>Is it worth automating?</h1><span class="mut">See when automation pays off. Starts with a made-up example.</span></div>
+<div class="tools row"><select id="cur" aria-label="Currency"><option>USD</option><option>INR</option></select><input id="fx" type="number" value="90" min="1" aria-label="Rupees per dollar" title="Rupees per US dollar. Enter today's rate." style="width:80px"><button id="reset">Reset</button><button id="csv">CSV</button><button onclick="print()">PDF</button></div></header>
+<div class="app"><form id="form"></form><main><div class="kpis" id="kpis" aria-live="polite"></div><div class="grid" id="charts"></div>
+<details class="card" style="margin-top:16px"><summary>How this is calculated</summary><p>A day is 8 hours. Build cost = development hours × hourly cost + one-time spending. Net monthly benefit = (hours saved by hand − checking − upkeep) × hourly cost − running costs. ROI = (value of hours saved − build, upkeep and running costs) ÷ those costs, over the project. Savings start after the build. Time value is not cash unless you stop paying for something. Estimates ignore settling-in time, failures and quality benefits.</p></details></main></div>
+<script>
+const G={'The task':[['project','Project length (months)','Months the project will run',12],['runs','Times the task is done each month','10 a day is about 200',200],['manual','Minutes by hand, each time','Time one person takes today',30],['review','Minutes to check each automated result','Reading the report',5]],
+'Building it':[['effort','Time to develop (total for everyone)','2 people × 1 month = 2',2,['person-months','days','hours']],['people','People developing it','Sets how long the build takes',1],['cost','Cost of one person','Salary, benefits, equipment',3200,['per month','per hour'],1],['extra','Extra one-time spending','Devices, consultants',0,0,1],['days','Working days in a person-month','Usually about 20',20]],
+'Running it':[['upkeep','Upkeep each month','Fixing scripts when things change',10,['hours','days','fixed cost']],['running','Monthly running costs','Licences, servers, AI fees',300,0,1],['stop','Payments you will stop each month','Cancelled services, not saved time',0,0,1]]};
+const F=Object.values(G).flat(),$=i=>document.getElementById(i);
+function calc(v){const mh=v.days*8,hrs=v.effort*(v.effortU==='days'?8:v.effortU==='hours'?1:mh),rate=v.costU==='per hour'?v.cost:v.cost/mh,fixed=v.upkeepU==='fixed cost'?v.upkeep:0,up=fixed?0:v.upkeep*(v.upkeepU==='days'?8:1),build=hrs/(v.people*mh),use=Math.max(0,v.project-build),inv=hrs*rate+v.extra,manual=v.runs*v.manual/60,auto=v.runs*v.review/60,gross=manual-auto,net=gross-up,save=gross*rate,op=up*rate+fixed+v.running,ben=save-op,pay=ben>0?build+inv/ben:Infinity,total=inv+op*use,roi=total?(save*use-total)/total*100:0;
+let need=null;if(use&&rate&&v.manual>v.review)need=Math.max(0,Math.ceil((inv/use+fixed+v.running+up*rate)/rate*60/(v.manual-v.review)-v.runs-1e-6));
+return{build,use,inv,manual,auto,up,gross,net,save,op,ben,pay,roi,need,result:ben*use-inv,money:(v.stop-v.running-fixed)*use-v.extra}}
+if(typeof document!=='undefined'){
+$('form').innerHTML=Object.entries(G).map(([t,a])=>`<details open><summary>${t}</summary>${a.map(([id,q,h,d,u])=>`<label for="${id}">${q}<small>${h}</small></label><div class="row"><input id="${id}" type="number" min="0" step="any" value="${d}">${u?`<select id="${id}U" aria-label="${q} unit">${u.map(x=>`<option>${x}</option>`).join('')}</select>`:''}</div>`).join('')}</details>`).join('');
+const read=()=>{const v={};F.forEach(([id,,,,u])=>{v[id]=$(id).value===''?NaN:+$(id).value;if(u)v[id+'U']=$(id+'U').value});return v};
+const money=x=>new Intl.NumberFormat($('cur').value==='INR'?'en-IN':'en-US',{style:'currency',currency:$('cur').value,maximumFractionDigits:0}).format(x),num=x=>Math.round(x).toLocaleString();
+const card=(t,s)=>`<div class="card"><h2>${t}</h2>${s}</div>`,svg=(s,l)=>`<svg viewBox="0 0 400 200" role="img" aria-label="${l}">${s}</svg>`,txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`,rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="3" fill="${c}"><animate attributeName="opacity" from=".3" to="1" dur=".4s"/></rect>`;
+let last;
+function show(){const v=read(),bad=F.find(([id])=>!(v[id]>=0)||(['project','people','days'].includes(id)&&!v[id]))||(v.review>v.manual&&[0,'Checking time is longer than doing it by hand']);
+if(bad){last=null;$('kpis').innerHTML=card('Check your numbers',`<span class="bad">${bad[1]}</span>`);$('charts').innerHTML='';return}
+const r=last=calc(v),ok=r.use&&r.pay<=v.project+1e-9,k=(t,x,c='',s='')=>`<div class="card kpi"><span class="mut">${t}</span><b class="${c}">${x}</b><span class="mut">${s}</span></div>`,sg=x=>x<0?'bad':'good';
+$('kpis').innerHTML=`<div class="card kpi hero"><span>Return on investment over ${v.project} months</span><b class="${sg(r.roi)}">${num(r.roi)}%</b><span>${ok?`Pays off in month ${Math.ceil(r.pay-1e-9)}`:'Won’t pay off before the project ends'}. Time value ${money(r.result)}.</span></div>`+
+k('To break even in time',r.need===null?'Not possible':r.need?`+${num(r.need)} runs`:'Already there',r.need===0?'good':'bad',r.need?'more each month':r.need===0?'No extra automation needed':'Build takes too long or no time is saved')+
+k('Payback',isFinite(r.pay)?r.pay.toFixed(1)+' months':'Never',ok?'good':'bad','from project start')+k('Net monthly benefit',money(r.ben),sg(r.ben))+k('Build investment',money(r.inv))+k('Hours saved before upkeep',num(r.gross),'','each month')+k('Net hours saved',num(r.net),sg(r.net),'each month')+k('Value of hours, before costs',money(r.save),'','each month')+k('Monthly running and upkeep',money(r.op))+k('Real money by project end',money(r.money),sg(r.money),'cash, not time');
+const at=m=>{const u=Math.max(0,m-r.build);return{c:r.inv+r.op*u,b:r.save*u}},mx=Math.max(1,...[12,24,36].flatMap(m=>[at(m).c,at(m).b]));
+let a='';[12,24,36].forEach((m,i)=>{const o=at(m),x=40+i*125;[[o.c,'#8b5cf6'],[o.b,'#3b82f6']].forEach(([y,c],j)=>{const h=Math.max(0,y/mx*140);a+=rect(x+j*42,165-h,36,h,c)+txt(x+j*42+18,159-h,Intl.NumberFormat('en',{notation:'compact'}).format(y))});a+=txt(x+39,182,m+' months')});a+=txt(200,198,'Violet: total cost. Blue: value of time saved.');
+let b='';const top=Math.max(1,r.manual,r.up);[['By hand',r.manual,'#98a1b3'],['Checking',r.auto,'#3b82f6'],['Upkeep',r.up,'#8b5cf6'],['Net saved',r.net,r.net<0?'#f87171':'#34d399']].forEach(([n,h,c],i)=>{const y=15+i*45;b+=txt(0,y+17,n,'start')+rect(75,y,Math.abs(h)/top*270,26,c)+txt(395,y+17,num(h)+' h','end')});
+const parts=[['Build',r.inv,'#8b5cf6'],['Upkeep',(r.op-v.running)*r.use,'#3b82f6'],['Running',v.running*r.use,'#22d3ee']],sum=parts.reduce((s,p)=>s+p[1],0)||1;let off=25,d='';parts.forEach(([n,x,c],i)=>{const p=x/sum*100;d+=`<circle cx="100" cy="100" r="65" fill="none" stroke="${c}" stroke-width="30" pathLength="100" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/><circle cx="220" cy="${66+i*32}" r="6" fill="${c}"/>`+txt(234,70+i*32,`${n} ${num(p)}%`,'start');off-=p});
+const rois=Array.from({length:36},(_,i)=>{const o=at(i+1);return o.c?(o.b-o.c)/o.c*100:0}),lo=Math.min(0,...rois),hi=Math.max(1,...rois),X=m=>45+(m-1)/35*345,Y=y=>170-(y-lo)/(hi-lo)*155;
+let l=`<path d="M45 ${Y(0)}H390" stroke="#98a1b3" stroke-dasharray="4"/><polyline fill="none" stroke="#34d399" stroke-width="3" points="${rois.map((y,i)=>X(i+1)+','+Y(y))}"/>`+txt(40,Y(hi)+4,num(hi)+'%','end')+txt(40,Y(0)+4,'0%','end')+(lo<0?txt(40,Y(lo),num(lo)+'%','end'):'')+[1,12,24,36].map(m=>txt(X(m),190,'M'+m)).join('');
+if(v.project<=36)l+=`<path d="M${X(v.project)} 10V172" stroke="#8b5cf6"/>`+txt(X(v.project)+4,18,'Project ends','start');
+$('charts').innerHTML=card('Cost against savings',svg(a,'Cost and savings at 12, 24 and 36 months'))+card('Hours each month',svg(b,'Monthly hours'))+card('Where the cost goes (over the project)',svg(d,'Cost split'))+card('Return over 36 months, if the task continues',svg(l,'Projected return'))}
+let prev='USD';
+$('form').oninput=show;$('form').onsubmit=e=>e.preventDefault();
+$('cur').onchange=()=>{const c=$('cur').value,f=+$('fx').value||90;if(c!==prev)F.filter(x=>x[5]||(x[0]==='upkeep'&&$('upkeepU').value==='fixed cost')).forEach(([id])=>$(id).value=+($(id).value*(c==='INR'?f:1/f)).toFixed(2));prev=c;show()};
+$('reset').onclick=()=>{$('form').reset();$('cur').value=prev='USD';show()};
+$('csv').onclick=()=>{if(!last)return;const v=read(),rows=[['Field','Value'],['Currency',$('cur').value],...Object.entries(v),...Object.entries(last).map(([k,x])=>['result_'+k,x])],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='automation.csv';a.click()};
+show()}
+</script></body></html>
