@@ -1,5 +1,5 @@
 """Browser tests for the automation calculator. Run from the repository root: python -m pytest tests -v"""
-import math, random, re
+import math, os, random, re
 from pathlib import Path
 import pytest
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,10 @@ URL = (Path(__file__).resolve().parent.parent / "index.html").as_uri()
 @pytest.fixture(scope="session")
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch(); yield b; b.close()
+        # A visible window on your computer; hidden on GitHub, which sets CI and has no screen.
+        headless = bool(os.environ.get("CI"))
+        b = p.chromium.launch(headless=headless, slow_mo=0 if headless else 100)
+        yield b; b.close()
 
 @pytest.fixture
 def page(browser):
@@ -89,6 +92,12 @@ def test_T12_random_inputs_match_separate_calculation(page):
         assert math.isclose(float(out["result_saved"]), net * use, abs_tol=1e-6), v
         assert math.isclose(float(out["result_troi"]), (net * use - build_hours) / build_hours * 100, abs_tol=1e-6), v
         if spent: assert math.isclose(float(out["result_roi"]), (v["stop"] * use - spent) / spent * 100, abs_tol=1e-6), v
+
+@pytest.mark.parametrize("field", [*LIMITS, "manual", "manualH", "review", "reviewH"], ids=lambda f: "T20-" + f)
+def test_decimals_are_rejected(page, field):
+    text = example(page, **{field: "1.5"})
+    assert "whole number" in text + page.inner_text("#form")
+    assert page.locator("#charts .card").count() == 0
 
 def test_T13_reset(page):
     example(page); page.click("#reset")

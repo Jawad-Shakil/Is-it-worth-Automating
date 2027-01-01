@@ -1,6 +1,6 @@
 # How I tried to break it
 
-Automated browser tests for the calculator, written with AI help. Latest run: **32 passed, 0 failed** (1 January 2027, Chromium).
+Automated browser tests for the calculator, written with AI help. Latest run: **48 passed, 0 failed** (1 January 2027, Chromium).
 
 "The sample" means the values filled in by **Try an example**. Tests T02 to T08 change only what is listed.
 
@@ -25,6 +25,7 @@ Automated browser tests for the calculator, written with AI help. Latest run: **
 | T17 | CSV export | Downloads when cash is never recovered | Says "never", with no broken values |
 | T18 | Removed features | Looks for currency and optional fields | None are there |
 | T19 | Screen sizes | 1366, 768 and 375 px wide | No sideways scroll or cut-off chart text; break-even marker on the colour change |
+| T20 | Decimals (16 inputs) | Types 1.5 into each | "Enter a whole number" and the charts are hidden |
 
 Every test that opens the page also fails on a script error, or on "NaN", "undefined" or "Infinity" on screen.
 
