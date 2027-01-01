@@ -38,23 +38,24 @@ def csv(pg):
     return dict(line.split(",", 1) for line in Path(d.value.path()).read_text().splitlines())
 
 def test_T01_starts_blank(page):
-    assert "Enter two things" in page.inner_text("main")
+    assert "Enter three things" in page.inner_text("main")
 
 @pytest.mark.parametrize("values,expected", [
-    ({}, ["733.3 hours saved", "413.3 hours ahead", "129%", "-100%"]),
-    ({"stop": 900}, ["200%", "breaks even 2 months"]),
-    ({"project": 6}, ["26.7 hours behind", "-8%", "Not worth it"]),
+    ({}, ["733.3 hours saved", "413.3 hours ahead", "129%", "$3,067 more"]),
+    ({"doer": 20}, ["Cost reduced or avoided: $5,267"]),
+    ({"stop": 900}, ["Cost reduced or avoided: $5,933"]),
+    ({"project": 6}, ["26.7 hours behind", "-8%", "$5,067 more"]),
     ({"share": 50, "taskm": 4}, ["273.3 hours behind", "-85%"]),
-    ({"effort": 30}, ["no time saved", "Not worth it"]),
+    ({"effort": 30}, ["Not worth automating"]),
     ({"review": 40}, ["more hours a month"]),
     ({"manualH": 1}, ["of 300 hours"]),
-], ids=["T02-sample", "T03-cash", "T04-short", "T05-task-ends", "T06-long-build", "T07-slow-check", "T08-hours"])
+], ids=["T02-sample", "T02b-higher-rate", "T03-tools-stop", "T04-short", "T05-task-ends", "T06-long-build", "T07-slow-check", "T08-hours"])
 def test_scenarios(page, values, expected):
     text = example(page, **values)
     for e in expected: assert e in text
 
 LIMITS = {"project": (1, 120), "runs": (1, 100000), "share": (1, 100), "taskm": (1, 120), "effort": (0, 1000),
-          "people": (1, 200), "cost": (0, 100000), "extra": (0, 10000000), "days": (1, 31),
+          "people": (1, 200), "doer": (1, 625), "cost": (0, 100000), "extra": (0, 10000000), "days": (1, 31),
           "upkeep": (0, 10000), "running": (0, 1000000), "stop": (0, 1000000)}
 
 @pytest.mark.parametrize("field", LIMITS, ids=lambda f: "T09-" + f)
@@ -82,16 +83,14 @@ def test_T12_random_inputs_match_separate_calculation(page):
     for _ in range(100):
         v = dict(project=rng.randint(1, 60), taskm=rng.randint(1, 60), runs=rng.randint(1, 5000),
                  manual=rng.randint(1, 59), review=rng.randint(0, 59), share=rng.randint(1, 100),
-                 effort=rng.randint(1, 20), people=rng.randint(1, 5), upkeep=rng.randint(0, 80),
+                 effort=rng.randint(1, 20), people=rng.randint(1, 5), doer=rng.randint(1, 100), upkeep=rng.randint(0, 80),
                  running=rng.randint(0, 2000), extra=rng.randint(0, 5000), stop=rng.randint(0, 3000))
         example(page, **v); out = csv(page)
         build_hours = v["effort"] * 160
         use = max(0, min(v["project"], v["taskm"]) - build_hours / (v["people"] * 160))
         net = v["runs"] * (v["manual"] * v["share"] / 100 - v["review"]) / 60 - v["upkeep"]
-        spent = v["running"] * use + v["extra"]
-        assert math.isclose(float(out["result_saved"]), net * use, abs_tol=1e-6), v
-        assert math.isclose(float(out["result_troi"]), (net * use - build_hours) / build_hours * 100, abs_tol=1e-6), v
-        if spent: assert math.isclose(float(out["result_roi"]), (v["stop"] * use - spent) / spent * 100, abs_tol=1e-6), v
+        monthly = v["runs"] * (v["manual"] * v["share"] / 100 - v["review"]) / 60 * v["doer"] + v["stop"] - v["upkeep"] * 20 - v["running"]
+        assert math.isclose(float(out["result_money"]), monthly * use - (build_hours * 20 + v["extra"]), abs_tol=1e-6), v
 
 @pytest.mark.parametrize("field", [*LIMITS, "manual", "manualH", "review", "reviewH"], ids=lambda f: "T20-" + f)
 def test_decimals_are_rejected(page, field):
@@ -101,7 +100,7 @@ def test_decimals_are_rejected(page, field):
 
 def test_T13_reset(page):
     example(page); page.click("#reset")
-    assert page.input_value("#share") == "" and "Enter two things" in page.inner_text("main")
+    assert page.input_value("#share") == "" and "Enter three things" in page.inner_text("main")
 
 def test_T14_every_chart_target_explains(page):
     example(page)
@@ -122,7 +121,7 @@ def test_T16_month_list_follows_project_length(page):
         assert page.locator("#month option").count() == months + 4
 
 def test_T17_csv_has_no_broken_values(page):
-    example(page); out = csv(page)
+    example(page, doer=1); out = csv(page)
     assert out["result_cash"] == "never"
     assert not {"Infinity", "NaN", "undefined", "null"} & set(out.values())
 
@@ -139,7 +138,7 @@ def test_layout(page, width):
             const a = t.getBoundingClientRect(), b = t.closest('svg').getBoundingClientRect();
             return a.left < b.left - 1 || a.right > b.right + 1 }).map(t => t.textContent)""")
         assert not cut, cut
-    example(page)
+    example(page, doer=20)
     gap = page.evaluate("""() => { const a = document.querySelector('.mark i').getBoundingClientRect(),
         g = [...document.querySelectorAll('.bar i')].pop().getBoundingClientRect(); return a.left + a.width / 2 - g.left }""")
     assert abs(gap) <= 2

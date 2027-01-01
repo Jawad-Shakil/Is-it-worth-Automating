@@ -2,6 +2,8 @@
 
 Jawad Shakil - Updated 27 December 2026
 
+**Try it:** https://jawad-shakil.github.io/Is-it-worth-Automating/
+
 ## Problem
 I have faced this myself. Teams often need to decide whether a task is worth automating in the time available, or whether manual QC would do the job more cost-effectively. “Automation saves us hours” can also be heard as “it saves us money”. These are not the same.
 
@@ -119,6 +121,13 @@ These replace earlier statements about counting from project start.
 
 ## Whole numbers
 All inputs take whole numbers only. A decimal shows an error and hides the result; it is never rounded. Results can show decimals.
+
+## Cost model (replaces earlier cost, cash and time value rules)
+- Done by hand = monthly manual hours × cost of the person doing it now × months, plus tools that would stop.
+- Automated = building, upkeep, running, checking, work still done by hand, and manual work while building.
+- Saving = done by hand − automated. Cost return = saving ÷ cost of building and running the automation.
+- A saving is real money only if it would otherwise have been spent.
+- Wording is kept as simple as possible.
 
 ## Input limits
 Starting points, not industry standards. An impossible value hides the result; an unusual one shows a warning.
