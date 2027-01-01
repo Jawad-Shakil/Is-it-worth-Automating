@@ -2,7 +2,7 @@
 
 Will automating a task pay off before your project ends?
 
-**[Try it](https://jawad-shakil.github.io/is-it-worth-automating/)** · **[Read the PRD](PRD.md)**
+**[Try it](https://jawad-shakil.github.io/Is-it-worth-Automating/)** · **[Read the PRD](PRD.md)**
 
 ## What it shows
 Return on investment, payback month, the extra runs needed to break even, and time value kept separate from real money.
@@ -16,4 +16,4 @@ Return on investment, payback month, the extra runs needed to break even, and ti
 I used AI tools to write the code. No employer data or code.
 
 ## How I tried to break it
-Testing in progress.
+Testing completed. Tested it manually as well as created automated test using playwright. Automated tests created using AI. For more info on the tests please read the Testing.md file.
