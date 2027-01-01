@@ -1,7 +1,5 @@
 # Manual test cases
 
-Status: Pass, Fail or Not run. Add the date, browser and device when you run them.
-
 ## Access and first view
 
 | Test ID | Test case | Expected outcome | Pre-requisites | Status |
